@@ -1,0 +1,1662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<title>Fullscreen Betting Countdown Cards</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+html,body{
+    width:100%;
+    height:100%;
+    overflow:hidden;
+    background:#000;
+    font-family:Arial, Helvetica, sans-serif;
+    touch-action:none;
+}
+
+/* =========================================
+   MAIN SCROLLER
+========================================= */
+
+.scroller{
+    position:relative;
+    width:100%;
+    height:100vh;
+    overflow:hidden;
+    cursor:grab;
+}
+
+.scroller.dragging{
+    cursor:grabbing;
+}
+
+.cards-track{
+    position:absolute;
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    will-change:transform;
+}
+
+/* =========================================
+   CARD
+========================================= */
+
+.card{
+    width:100%;
+    height:100vh;
+    flex-shrink:0;
+
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+
+    text-align:center;
+    color:white;
+
+    position:relative;
+    overflow:hidden;
+
+    padding:
+    130px
+    80px
+    110px;
+}
+
+.card::before{
+    content:"";
+    position:absolute;
+
+    width:220%;
+    height:220%;
+
+    background:
+    radial-gradient(
+    circle,
+    rgba(255,255,255,.18),
+    transparent 60%
+    );
+
+    animation:bgRotate 10s linear infinite;
+}
+
+/* =========================================
+   TOP TABS
+========================================= */
+
+.top-tabs{
+    position:fixed;
+    top:0;
+    left:0;
+
+    width:100%;
+    height:56px;
+
+    z-index:99999;
+
+    display:flex;
+    align-items:center;
+    gap:6px;
+
+    padding:8px;
+
+    background:rgba(0,0,0,.75);
+
+    backdrop-filter:blur(20px);
+
+    border-bottom:
+    1px solid rgba(255,255,255,.08);
+}
+
+.tab{
+    flex:1;
+    height:100%;
+
+    border:none;
+    border-radius:4px;
+
+    cursor:pointer;
+
+    opacity:.8;
+
+    transition:
+    .2s ease;
+}
+
+.tab:hover{
+    opacity:1;
+    transform:scaleY(1.08);
+}
+
+.tab.active{
+    opacity:1;
+
+    box-shadow:
+    0 0 15px rgba(255,255,255,.4),
+    0 0 28px rgba(255,255,255,.22);
+
+    transform:scaleY(1.1);
+}
+
+/* TAB COLORS */
+
+.tab:nth-child(1){background:#39ff14;}
+.tab:nth-child(2){background:#00ff99;}
+.tab:nth-child(3){background:#37c8ff;}
+.tab:nth-child(4){background:#ff6600;}
+.tab:nth-child(5){background:#ff0088;}
+.tab:nth-child(6){background:#aa00ff;}
+.tab:nth-child(7){background:#ffee00;}
+.tab:nth-child(8){background:#00ffee;}
+
+/* =========================================
+   SIDE TABS
+========================================= */
+
+.side-tabs{
+    position:fixed;
+
+    top:56px;
+
+    width:40px;
+    height:calc(100vh - 56px);
+
+    z-index:99998;
+
+    display:flex;
+    flex-direction:column;
+    justify-content:space-evenly;
+
+    background:rgba(0,0,0,.28);
+
+    backdrop-filter:blur(18px);
+}
+
+.left-tabs{
+    left:0;
+}
+
+.right-tabs{
+    right:0;
+}
+
+.side-tab{
+    width:100%;
+    height:32%;
+
+    border:none;
+
+    cursor:pointer;
+
+    opacity:.82;
+
+    transition:.2s ease;
+}
+
+.side-tab:hover{
+    opacity:1;
+    transform:scaleX(1.08);
+}
+
+.side-tab.active{
+    opacity:1;
+
+    box-shadow:
+    0 0 18px rgba(255,255,255,.35);
+}
+
+.side-tab:nth-child(1){background:#39ff14;}
+.side-tab:nth-child(2){background:#00ff99;}
+.side-tab:nth-child(3){background:#37c8ff;}
+.side-tab:nth-child(4){background:#ff6600;}
+.side-tab:nth-child(5){background:#ff0088;}
+.side-tab:nth-child(6){background:#aa00ff;}
+.side-tab:nth-child(7){background:#ffee00;}
+.side-tab:nth-child(8){background:#00ffee;}
+
+/* =========================================
+   QUOTE BUTTONS
+========================================= */
+
+.quote-buttons{
+    position:absolute;
+
+    top:92px;
+    left:50%;
+
+    transform:translateX(-50%);
+
+    width:90%;
+
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:12px;
+
+    z-index:20;
+}
+
+.quote-btn{
+    border:none;
+    outline:none;
+
+    padding:14px 18px;
+
+    border-radius:999px;
+
+    color:white;
+    font-weight:700;
+
+    cursor:pointer;
+
+    background:rgba(255,255,255,.14);
+
+    backdrop-filter:blur(14px);
+
+    border:
+    1px solid rgba(255,255,255,.2);
+
+    animation:quotePulse 2s infinite;
+
+    transition:.25s ease;
+}
+
+.quote-btn:hover{
+    transform:scale(1.08);
+}
+
+/* =========================================
+   COUNTDOWN TIMER
+========================================= */
+
+.countdown-wrapper{
+    position:relative;
+
+    width:220px;
+    height:220px;
+
+    margin-bottom:34px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    z-index:10;
+}
+
+.countdown-ring{
+    position:absolute;
+
+    width:100%;
+    height:100%;
+
+    border-radius:50%;
+
+    border:8px solid rgba(255,255,255,.15);
+
+    box-shadow:
+    0 0 45px rgba(255,255,255,.22),
+    inset 0 0 25px rgba(255,255,255,.08);
+
+    animation:ringPulse 2s infinite;
+}
+
+.countdown-timer{
+    width:180px;
+    height:180px;
+
+    border-radius:50%;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    font-size:5rem;
+    font-weight:900;
+
+    background:
+    radial-gradient(
+    circle,
+    rgba(255,255,255,.24),
+    rgba(255,255,255,.08)
+    );
+
+    border:
+    2px solid rgba(255,255,255,.18);
+
+    backdrop-filter:blur(20px);
+
+    text-shadow:
+    0 0 20px rgba(255,255,255,.8);
+
+    box-shadow:
+    0 0 45px rgba(255,255,255,.25),
+    inset 0 0 22px rgba(255,255,255,.12);
+
+    animation:timerGlow 1.2s infinite;
+}
+
+.countdown-timer.warning{
+    color:#ff4444;
+
+    text-shadow:
+    0 0 15px rgba(255,0,0,.9),
+    0 0 40px rgba(255,0,0,.5);
+
+    box-shadow:
+    0 0 50px rgba(255,0,0,.35);
+}
+
+/* =========================================
+   TEXT
+========================================= */
+
+.card h1{
+    position:relative;
+    z-index:10;
+
+    font-size:8vw;
+    font-weight:900;
+    letter-spacing:3px;
+    text-transform:uppercase;
+}
+
+.card p{
+    position:relative;
+    z-index:10;
+
+    margin-top:18px;
+
+    font-size:1.3rem;
+
+    opacity:.9;
+}
+
+/* =========================================
+   BET PANEL
+========================================= */
+
+.bet-panel{
+    position:relative;
+    z-index:10;
+
+    width:100%;
+    max-width:550px;
+
+    margin-top:35px;
+
+    display:flex;
+    flex-direction:column;
+    gap:22px;
+}
+
+.bet-input{
+    width:100%;
+    height:72px;
+
+    border:none;
+    outline:none;
+
+    border-radius:26px;
+
+    padding:0 24px;
+
+    text-align:center;
+
+    font-size:1.3rem;
+    font-weight:700;
+
+    color:white;
+
+    background:rgba(255,255,255,.12);
+
+    border:
+    2px solid rgba(255,255,255,.18);
+
+    backdrop-filter:blur(18px);
+
+    box-shadow:
+    0 0 20px rgba(255,255,255,.12);
+}
+
+.bet-input::placeholder{
+    color:rgba(255,255,255,.75);
+}
+
+.bet-button{
+    width:100%;
+    height:90px;
+
+    border:none;
+    outline:none;
+
+    border-radius:30px;
+
+    cursor:pointer;
+
+    color:white;
+
+    font-size:2rem;
+    font-weight:900;
+    letter-spacing:3px;
+
+    background:
+    linear-gradient(
+    135deg,
+    #00ff99,
+    #00ccff
+    );
+
+    box-shadow:
+    0 0 25px rgba(0,255,180,.45),
+    0 0 70px rgba(0,255,180,.28);
+
+    animation:betPulse 1.4s infinite;
+
+    transition:.25s ease;
+}
+
+.bet-button:hover{
+    transform:scale(1.04);
+}
+
+/* =========================================
+   CARD COLORS
+========================================= */
+
+.card:nth-child(1){
+    background:
+    linear-gradient(135deg,#ff0066,#ff6600);
+}
+
+.card:nth-child(2){
+    background:
+    linear-gradient(135deg,#0011ff,#00e1ff);
+}
+
+.card:nth-child(3){
+    background:
+    linear-gradient(135deg,#00b712,#5aff15);
+}
+
+.card:nth-child(4){
+    background:
+    linear-gradient(135deg,#7b00ff,#d000ff);
+}
+
+.card:nth-child(5){
+    background:
+    linear-gradient(135deg,#000,#434343);
+}
+
+.card:nth-child(6){
+    background:
+    linear-gradient(135deg,#ffcc00,#ff5500);
+}
+
+.card:nth-child(7){
+    background:
+    linear-gradient(135deg,#ff0088,#7700ff);
+}
+
+.card:nth-child(8){
+    background:
+    linear-gradient(135deg,#00c9ff,#92fe9d);
+}
+
+/* =========================================
+   ANIMATIONS
+========================================= */
+
+@keyframes bgRotate{
+
+    0%{
+        transform:rotate(0deg) scale(1);
+    }
+
+    50%{
+        transform:rotate(180deg) scale(1.15);
+    }
+
+    100%{
+        transform:rotate(360deg) scale(1);
+    }
+}
+
+@keyframes quotePulse{
+
+    0%{
+        transform:scale(1);
+    }
+
+    50%{
+        transform:scale(1.06);
+        box-shadow:
+        0 0 25px rgba(255,255,255,.35);
+    }
+
+    100%{
+        transform:scale(1);
+    }
+}
+
+@keyframes ringPulse{
+
+    0%{
+        transform:scale(1);
+    }
+
+    50%{
+        transform:scale(1.05);
+    }
+
+    100%{
+        transform:scale(1);
+    }
+}
+
+@keyframes timerGlow{
+
+    0%{
+        transform:scale(1);
+    }
+
+    50%{
+        transform:scale(1.05);
+    }
+
+    100%{
+        transform:scale(1);
+    }
+}
+
+@keyframes betPulse{
+
+    0%{
+        transform:scale(1);
+    }
+
+    50%{
+        transform:scale(1.05);
+        box-shadow:
+        0 0 40px rgba(0,255,180,.55),
+        0 0 90px rgba(0,255,180,.3);
+    }
+
+    100%{
+        transform:scale(1);
+    }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media(max-width:768px){
+
+    .card{
+        padding:
+        145px
+        24px
+        90px;
+    }
+
+    .card h1{
+        font-size:14vw;
+    }
+
+    .card p{
+        font-size:1rem;
+    }
+
+    .quote-btn{
+        font-size:.72rem;
+        padding:11px 14px;
+    }
+
+    .countdown-wrapper{
+        width:170px;
+        height:170px;
+    }
+
+    .countdown-timer{
+        width:140px;
+        height:140px;
+
+        font-size:3.5rem;
+    }
+
+    .bet-button{
+        height:78px;
+        font-size:1.4rem;
+    }
+
+    .bet-input{
+        height:64px;
+        font-size:1rem;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- TOP TABS -->
+<div class="top-tabs" id="tabs"></div>
+
+<!-- LEFT TABS -->
+<div class="side-tabs left-tabs" id="leftTabs"></div>
+
+<!-- RIGHT TABS -->
+<div class="side-tabs right-tabs" id="rightTabs"></div>
+
+<div class="scroller" id="scroller">
+
+<div class="cards-track" id="track">
+
+<!-- =========================================
+     CARD 1
+========================================= -->
+
+<section class="card">
+
+<div class="quote-buttons">
+
+<button class="quote-btn">
+WIN BIG TONIGHT NOW
+</button>
+
+<button class="quote-btn">
+FAST PAYOUTS LIVE ACTION
+</button>
+
+<button class="quote-btn">
+BOOST YOUR LUCK TODAY
+</button>
+
+<button class="quote-btn">
+REAL TIME BETTING ENERGY
+</button>
+
+<button class="quote-btn">
+RISK SMART WIN MASSIVE
+</button>
+
+</div>
+
+<div class="countdown-wrapper">
+
+<div class="countdown-ring"></div>
+
+<div class="countdown-timer">
+07
+</div>
+
+</div>
+
+<h1>Energy</h1>
+
+<p>
+Continuous fullscreen betting quote experience
+</p>
+
+<div class="bet-panel">
+
+<input
+class="bet-input"
+type="number"
+placeholder="Enter amount to bet">
+
+<button class="bet-button">
+BET NOW
+</button>
+
+</div>
+
+</section>
+
+<!-- CARD 2 -->
+
+<section class="card">
+
+<div class="quote-buttons">
+
+<button class="quote-btn">
+FUTURE ODDS ARE OPEN
+</button>
+
+<button class="quote-btn">
+LIVE PICKS TRENDING
+</button>
+
+<button class="quote-btn">
+HIGH STAKES REWARDS
+</button>
+
+<button class="quote-btn">
+WATCH ANALYZE STRIKE
+</button>
+
+<button class="quote-btn">
+MASSIVE MATCH ENERGY
+</button>
+
+</div>
+
+<div class="countdown-wrapper">
+
+<div class="countdown-ring"></div>
+
+<div class="countdown-timer">
+05
+</div>
+
+</div>
+
+<h1>Future</h1>
+
+<p>
+Modern animated betting interface
+</p>
+
+<div class="bet-panel">
+
+<input
+class="bet-input"
+type="number"
+placeholder="Enter amount to bet">
+
+<button class="bet-button">
+PLACE BET
+</button>
+
+</div>
+
+</section>
+
+<!-- CARD 3 -->
+
+<section class="card">
+
+<div class="quote-buttons">
+
+<button class="quote-btn">
+LIGHTNING FAST PREDICTIONS
+</button>
+
+<button class="quote-btn">
+LIVE ODDS MOVING NOW
+</button>
+
+<button class="quote-btn">
+TRACK EVERY MATCH
+</button>
+
+<button class="quote-btn">
+GLOBAL PLAYERS ACTIVE
+</button>
+
+<button class="quote-btn">
+DOUBLE THE THRILL
+</button>
+
+</div>
+
+<div class="countdown-wrapper">
+
+<div class="countdown-ring"></div>
+
+<div class="countdown-timer">
+09
+</div>
+
+</div>
+
+<h1>Motion</h1>
+
+<p>
+Smooth infinite betting movement
+</p>
+
+<div class="bet-panel">
+
+<input
+class="bet-input"
+type="number"
+placeholder="Enter amount to bet">
+
+<button class="bet-button">
+START BET
+</button>
+
+</div>
+
+</section>
+
+<!-- CARD 4 -->
+
+<section class="card">
+
+<div class="quote-buttons">
+
+<button class="quote-btn">
+DIGITAL SPORTS ACTION
+</button>
+
+<button class="quote-btn">
+REAL ODDS REAL COMPETITION
+</button>
+
+<button class="quote-btn">
+MOMENTUM CHANGES FAST
+</button>
+
+<button class="quote-btn">
+BET FASTER TODAY
+</button>
+
+<button class="quote-btn">
+IMMERSIVE MATCH EXPERIENCE
+</button>
+
+</div>
+
+<div class="countdown-wrapper">
+
+<div class="countdown-ring"></div>
+
+<div class="countdown-timer">
+06
+</div>
+
+</div>
+
+<h1>Digital</h1>
+
+<p>
+Fullscreen immersive betting visuals
+</p>
+
+<div class="bet-panel">
+
+<input
+class="bet-input"
+type="number"
+placeholder="Enter amount to bet">
+
+<button class="bet-button">
+GO ALL IN
+</button>
+
+</div>
+
+</section>
+
+<!-- CARD 5 -->
+
+<section class="card">
+
+<div class="quote-buttons">
+
+<button class="quote-btn">
+TURN INSTINCT INTO PROFITS
+</button>
+
+<button class="quote-btn">
+BETTING ENERGY NEVER STOPS
+</button>
+
+<button class="quote-btn">
+LIVE RESULTS INSTANTLY
+</button>
+
+<button class="quote-btn">
+EXPLORE HUGE OPPORTUNITIES
+</button>
+
+<button class="quote-btn">
+VISIONARY SPORTS EXPERIENCE
+</button>
+
+</div>
+
+<div class="countdown-wrapper">
+
+<div class="countdown-ring"></div>
+
+<div class="countdown-timer">
+10
+</div>
+
+</div>
+
+<h1>Vision</h1>
+
+<p>
+Large cinematic betting transitions
+</p>
+
+<div class="bet-panel">
+
+<input
+class="bet-input"
+type="number"
+placeholder="Enter amount to bet">
+
+<button class="bet-button">
+BET FAST
+</button>
+
+</div>
+
+</section>
+
+<!-- CARD 6 -->
+
+<section class="card">
+
+<div class="quote-buttons">
+
+<button class="quote-btn">
+LIVE MATCH TRACKING
+</button>
+
+<button class="quote-btn">
+JOIN THE ACTION
+</button>
+
+<button class="quote-btn">
+BET SMARTER TODAY
+</button>
+
+<button class="quote-btn">
+TOP PLAYERS WIN
+</button>
+
+<button class="quote-btn">
+EXPERIENCE FUTURE BETTING
+</button>
+
+</div>
+
+<div class="countdown-wrapper">
+
+<div class="countdown-ring"></div>
+
+<div class="countdown-timer">
+08
+</div>
+
+</div>
+
+<h1>Dynamic</h1>
+
+<p>
+Auto animated betting showcase
+</p>
+
+<div class="bet-panel">
+
+<input
+class="bet-input"
+type="number"
+placeholder="Enter amount to bet">
+
+<button class="bet-button">
+LOCK BET
+</button>
+
+</div>
+
+</section>
+
+<!-- CARD 7 -->
+
+<section class="card">
+
+<div class="quote-buttons">
+
+<button class="quote-btn">
+HIGH VELOCITY BETTING
+</button>
+
+<button class="quote-btn">
+WATCH ODDS CHANGE
+</button>
+
+<button class="quote-btn">
+SPORTS ACTION NEVER ENDS
+</button>
+
+<button class="quote-btn">
+POWER MOVES WIN
+</button>
+
+<button class="quote-btn">
+STAY AHEAD ALWAYS
+</button>
+
+</div>
+
+<div class="countdown-wrapper">
+
+<div class="countdown-ring"></div>
+
+<div class="countdown-timer">
+04
+</div>
+
+</div>
+
+<h1>Velocity</h1>
+
+<p>
+Futuristic betting presentation
+</p>
+
+<div class="bet-panel">
+
+<input
+class="bet-input"
+type="number"
+placeholder="Enter amount to bet">
+
+<button class="bet-button">
+WIN BIG
+</button>
+
+</div>
+
+</section>
+
+<!-- CARD 8 -->
+
+<section class="card">
+
+<div class="quote-buttons">
+
+<button class="quote-btn">
+INFINITE ODDS LIVE
+</button>
+
+<button class="quote-btn">
+BETTING NEVER SLEEPS
+</button>
+
+<button class="quote-btn">
+CHASE HUGE VICTORIES
+</button>
+
+<button class="quote-btn">
+PREDICT PLAY REPEAT
+</button>
+
+<button class="quote-btn">
+CASINO STYLE EXPERIENCE
+</button>
+
+</div>
+
+<div class="countdown-wrapper">
+
+<div class="countdown-ring"></div>
+
+<div class="countdown-timer">
+03
+</div>
+
+</div>
+
+<h1>Infinity</h1>
+
+<p>
+Looping continuous betting movement
+</p>
+
+<div class="bet-panel">
+
+<input
+class="bet-input"
+type="number"
+placeholder="Enter amount to bet">
+
+<button class="bet-button">
+PLAY NOW
+</button>
+
+</div>
+
+</section>
+
+</div>
+</div>
+
+<script>
+
+/* =========================================
+   ELEMENTS
+========================================= */
+
+const track =
+document.getElementById("track");
+
+const scroller =
+document.getElementById("scroller");
+
+const tabsContainer =
+document.getElementById("tabs");
+
+const leftTabsContainer =
+document.getElementById("leftTabs");
+
+const rightTabsContainer =
+document.getElementById("rightTabs");
+
+const cards =
+[...track.children];
+
+/* =========================================
+   SCROLL VARIABLES
+========================================= */
+
+let position = 0;
+let velocity = 8;
+
+let isDragging = false;
+
+let startY = 0;
+let lastY = 0;
+
+let currentCard = 0;
+
+/* =========================================
+   CREATE TABS
+========================================= */
+
+cards.forEach((card,index)=>{
+
+    /* TOP TAB */
+
+    const topTab =
+    document.createElement("button");
+
+    topTab.className = "tab";
+
+    if(index === 0){
+        topTab.classList.add("active");
+    }
+
+    topTab.addEventListener("click",()=>{
+
+        currentCard = index;
+
+        position =
+        -(index * window.innerHeight);
+
+        updateTabs();
+    });
+
+    tabsContainer.appendChild(topTab);
+
+    /* LEFT TAB */
+
+    const leftTab =
+    document.createElement("button");
+
+    leftTab.className = "side-tab";
+
+    leftTab.addEventListener("click",()=>{
+
+        currentCard = index;
+
+        position =
+        -(index * window.innerHeight);
+
+        updateTabs();
+    });
+
+    leftTabsContainer.appendChild(leftTab);
+
+    /* RIGHT TAB */
+
+    const rightTab =
+    document.createElement("button");
+
+    rightTab.className = "side-tab";
+
+    rightTab.addEventListener("click",()=>{
+
+        currentCard = index;
+
+        position =
+        -(index * window.innerHeight);
+
+        updateTabs();
+    });
+
+    rightTabsContainer.appendChild(rightTab);
+});
+
+/* =========================================
+   TAB COLLECTIONS
+========================================= */
+
+const tabs =
+[...document.querySelectorAll(".tab")];
+
+const sideTabs =
+[...document.querySelectorAll(".side-tab")];
+
+/* =========================================
+   DUPLICATE CARDS FOR LOOP
+========================================= */
+
+cards.forEach(card=>{
+
+    track.appendChild(
+    card.cloneNode(true)
+    );
+
+});
+
+const totalHeight =
+cards.length * window.innerHeight;
+
+/* =========================================
+   UPDATE TABS
+========================================= */
+
+function updateTabs(){
+
+    let index =
+    Math.round(
+    Math.abs(position)
+    / window.innerHeight
+    ) % cards.length;
+
+    tabs.forEach(tab=>{
+
+        tab.classList.remove("active");
+
+    });
+
+    sideTabs.forEach(tab=>{
+
+        tab.classList.remove("active");
+
+    });
+
+    if(tabs[index]){
+
+        tabs[index]
+        .classList.add("active");
+    }
+
+    if(sideTabs[index]){
+
+        sideTabs[index]
+        .classList.add("active");
+    }
+
+    if(sideTabs[index + cards.length]){
+
+        sideTabs[index + cards.length]
+        .classList.add("active");
+    }
+}
+
+/* =========================================
+   ANIMATION LOOP
+========================================= */
+
+function animate(){
+
+    if(!isDragging){
+
+        position -= velocity;
+    }
+
+    if(Math.abs(position)
+    >= totalHeight){
+
+        position = 0;
+    }
+
+    if(position > 0){
+
+        position = -totalHeight;
+    }
+
+    track.style.transform =
+    `translateY(${position}px)`;
+
+    updateTabs();
+
+    requestAnimationFrame(animate);
+}
+
+animate();
+
+/* =========================================
+   DRAGGING
+========================================= */
+
+function startDrag(y){
+
+    isDragging = true;
+
+    startY = y;
+    lastY = y;
+
+    scroller.classList
+    .add("dragging");
+}
+
+function drag(y){
+
+    if(!isDragging) return;
+
+    let delta = y - lastY;
+
+    position += delta;
+
+    lastY = y;
+}
+
+function endDrag(){
+
+    isDragging = false;
+
+    scroller.classList
+    .remove("dragging");
+}
+
+/* =========================================
+   MOUSE EVENTS
+========================================= */
+
+scroller.addEventListener(
+"mousedown",
+e=>{
+
+    startDrag(e.clientY);
+
+});
+
+window.addEventListener(
+"mousemove",
+e=>{
+
+    drag(e.clientY);
+
+});
+
+window.addEventListener(
+"mouseup",
+()=>{
+
+    endDrag();
+
+});
+
+/* =========================================
+   TOUCH EVENTS
+========================================= */
+
+scroller.addEventListener(
+"touchstart",
+e=>{
+
+    startDrag(
+    e.touches[0].clientY
+    );
+
+},
+{passive:true});
+
+window.addEventListener(
+"touchmove",
+e=>{
+
+    drag(
+    e.touches[0].clientY
+    );
+
+},
+{passive:true});
+
+window.addEventListener(
+"touchend",
+()=>{
+
+    endDrag();
+
+});
+
+/* =========================================
+   WHEEL SCROLL
+========================================= */
+
+window.addEventListener(
+"wheel",
+e=>{
+
+    position -=
+    e.deltaY * 1.15;
+
+});
+
+/* =========================================
+   HORIZONTAL SWIPE
+========================================= */
+
+let touchStartX = 0;
+let touchEndX = 0;
+
+window.addEventListener(
+"touchstart",
+e=>{
+
+    touchStartX =
+    e.touches[0].clientX;
+
+});
+
+window.addEventListener(
+"touchend",
+e=>{
+
+    touchEndX =
+    e.changedTouches[0].clientX;
+
+    let diff =
+    touchStartX - touchEndX;
+
+    if(diff > 60){
+
+        currentCard++;
+
+        if(currentCard >= cards.length){
+
+            currentCard = 0;
+        }
+
+        position =
+        -(currentCard
+        * window.innerHeight);
+    }
+
+    else if(diff < -60){
+
+        currentCard--;
+
+        if(currentCard < 0){
+
+            currentCard =
+            cards.length - 1;
+        }
+
+        position =
+        -(currentCard
+        * window.innerHeight);
+    }
+
+    updateTabs();
+
+});
+
+/* =========================================
+   BET BUTTON ACTION
+========================================= */
+
+document
+.querySelectorAll(".bet-button")
+.forEach(button=>{
+
+    const original =
+    button.innerText;
+
+    button.addEventListener(
+    "click",
+    ()=>{
+
+        button.innerText =
+        "BET PLACED ✓";
+
+        setTimeout(()=>{
+
+            button.innerText =
+            original;
+
+        },2000);
+
+    });
+
+});
+
+/* =========================================
+   COUNTDOWN TIMERS
+========================================= */
+
+const timers =
+document.querySelectorAll(
+".countdown-timer"
+);
+
+/* DIFFERENT TIMES */
+
+const defaultTimes = [
+    7,
+    5,
+    9,
+    6,
+    10,
+    8,
+    4,
+    3
+];
+
+timers.forEach((timer,index)=>{
+
+    let value =
+    defaultTimes[
+    index % defaultTimes.length
+    ];
+
+    timer.dataset.initial =
+    value;
+
+    timer.dataset.time =
+    value;
+
+    timer.innerText =
+    String(value)
+    .padStart(2,"0");
+});
+
+/* LIVE COUNTDOWN */
+
+setInterval(()=>{
+
+    timers.forEach(timer=>{
+
+        let time =
+        parseInt(
+        timer.dataset.time
+        );
+
+        time--;
+
+        if(time <= 3){
+
+            timer.classList
+            .add("warning");
+        }
+        else{
+
+            timer.classList
+            .remove("warning");
+        }
+
+        /* RESET TIMER */
+
+        if(time <= 0){
+
+            let reset =
+            parseInt(
+            timer.dataset.initial
+            );
+
+            time = reset;
+
+            timer.style.transform =
+            "scale(1.14)";
+
+            setTimeout(()=>{
+
+                timer.style.transform =
+                "scale(1)";
+
+            },180);
+        }
+
+        timer.dataset.time =
+        time;
+
+        timer.innerText =
+        String(time)
+        .padStart(2,"0");
+
+    });
+
+},1000);
+
+/* =========================================
+   RESIZE FIX
+========================================= */
+
+window.addEventListener(
+"resize",
+()=>{
+
+    position =
+    -(currentCard
+    * window.innerHeight);
+
+});
+
+</script>
+
+</body>
+</html>
